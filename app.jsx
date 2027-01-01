@@ -238,6 +238,7 @@ function App() {
         </section>}
 
         {view === 'menu' && <section className="section menu-section" id="main-menu">
+          <button className="view-back" onClick={() => goTo('top')} aria-label="Back to welcome screen"><span aria-hidden="true">←</span> Back</button>
           <div className="section-heading"><div><p className="section-kicker">Explore the atelier</p><h2>Find your kind of keepsake.</h2></div><p>Every piece begins with a photograph and ends with a story you can hold. Choose where you would like to begin.</p></div>
           <div className="menu-grid">
             <button className="menu-card" onClick={() => goTo('collections')}><span className="menu-number">01</span><div><h3>Photo Frames</h3><p>Explore ten handmade looks, each ready to make your favourite moment shine.</p></div><span className="menu-arrow" aria-hidden="true">↗</span></button>
