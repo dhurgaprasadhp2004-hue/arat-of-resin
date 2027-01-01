@@ -1,4 +1,4 @@
-name: Build customer Android APK
+name: Build ARAT_OF_RESIN Android apps
 
 on:
   workflow_dispatch:
@@ -6,6 +6,8 @@ on:
     paths:
       - 'android/**'
       - 'app/**'
+      - 'owner/**'
+      - 'app.jsx'
       - 'build.gradle'
       - 'settings.gradle'
       - '.github/workflows/build-customer-apk.yml'
@@ -35,12 +37,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build APK
+      - name: Build customer and owner APKs
         run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Upload customer APK
         uses: actions/upload-artifact@v4
         with:
           name: ARAT-OF-RESIN-Customer-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload owner APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARAT-OF-RESIN-Owner-APK
+          path: owner/build/outputs/apk/debug/owner-debug.apk
           if-no-files-found: error
           retention-days: 30

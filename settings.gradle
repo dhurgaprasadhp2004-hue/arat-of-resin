@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ARAT_OF_RESIN_Customer"
-include(":app")
+rootProject.name = "ARAT_OF_RESIN_Android"
+include(":app", ":owner")

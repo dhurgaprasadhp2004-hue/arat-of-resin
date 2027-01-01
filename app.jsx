@@ -372,9 +372,10 @@ function OwnerDashboard({ supabase, configured, onBack }) {
     if (!supabase) { setMessage('Complete the Supabase project setup first.'); return; }
     if (!email.trim()) { setMessage('Enter the owner email address.'); return; }
     setBusy(true);
+    const ownerApp = new URLSearchParams(window.location.search).get('ownerApp') === '1';
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${window.location.pathname}` },
+      options: { shouldCreateUser: false, emailRedirectTo: ownerApp ? 'aratofresin://owner-auth' : `${window.location.origin}${window.location.pathname}?owner=1` },
     });
     setMessage(error ? `Sign-in link could not be sent: ${error.message}` : 'Check the owner email inbox for a secure sign-in link.');
     setBusy(false);
