@@ -120,6 +120,20 @@ function App() {
     notify(`Order ${order.id} saved as a local preview. The owner has not received it yet.`);
   };
   const updateOrderStatus = (id, status) => setOrders(orders.map(order => order.id === id ? { ...order, status } : order));
+  const shareSiteOnWhatsApp = () => {
+    const url = 'https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/';
+    const message = `Discover ARAT_OF_RESIN — handmade resin frames for your favourite memories. Every design is ₹500. ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  };
+  const copySiteLink = async () => {
+    const url = 'https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/';
+    try {
+      await navigator.clipboard.writeText(url);
+      notify('Website link copied. You can paste it into WhatsApp or anywhere you like.');
+    } catch {
+      notify(`Copy was unavailable. Website link: ${url}`);
+    }
+  };
 
   return <>
     <div className="announcement">Hand-poured with care · Custom frames from ₹500</div>
@@ -200,7 +214,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><button onClick={() => goTo('owner')}>Owner preview</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
+      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner preview</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
     </>}
 
     {detailProduct && <ProductModal product={detailProduct} liked={favorites.includes(detailProduct.id)} onClose={() => setDetailProduct(null)} onLike={() => toggleFavorite(detailProduct)} onChoose={() => { setSelectedProduct(detailProduct); setDetailProduct(null); goTo('custom'); }} />}

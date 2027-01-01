@@ -15,6 +15,7 @@ Open `index.html` in a browser with internet access. React, React DOM, and Babel
 - Photo upload, selection, design selection, and order preview.
 - Owner dashboard preview for orders saved in the current browser.
 - Responsive layout and accessible labels for the main controls.
+- WhatsApp share link, copy-link action, and social preview metadata.
 
 ## Before taking real orders
 
