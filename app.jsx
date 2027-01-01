@@ -50,7 +50,6 @@ function ArtFrame({ tone = 'gold', className = '' }) {
 function App() {
   const [favorites, setFavorites] = useState(() => readStorage('arat-favorites', []));
   const [photos, setPhotos] = useState(() => readStorage('arat-photos', []));
-  const [orders, setOrders] = useState(() => readStorage('arat-demo-orders', []));
   const [filter, setFilter] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState(products[0]);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
@@ -59,12 +58,12 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [ownerMode, setOwnerMode] = useState(false);
   const [payment, setPayment] = useState('cod');
+  const [shareOrderConsent, setShareOrderConsent] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' });
   const [uploadName, setUploadName] = useState('');
 
   useEffect(() => { writeStorage('arat-favorites', favorites); }, [favorites]);
   useEffect(() => { writeStorage('arat-photos', photos); }, [photos]);
-  useEffect(() => { writeStorage('arat-demo-orders', orders); }, [orders]);
   useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(''), 3600);
@@ -108,18 +107,27 @@ function App() {
     event.preventDefault();
     if (!selectedPhoto) { notify('Upload or choose one of your saved photos first.'); return; }
     if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) { notify('Please add your name, phone number, and delivery address.'); return; }
-    const order = {
-      id: `AR-${String(Date.now()).slice(-6)}`,
-      created: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
-      customer: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), notes: form.notes.trim(),
-      product: selectedProduct.name, photoName: selectedPhoto.name, payment, status: 'New', price: 500,
-    };
-    const next = [order, ...orders];
-    if (!writeStorage('arat-demo-orders', next)) { notify('Could not save the preview order in this browser.'); return; }
-    setOrders(next);
-    notify(`Order ${order.id} saved as a local preview. The owner has not received it yet.`);
+    if (!shareOrderConsent) { notify('Please agree to open WhatsApp with your order details.'); return; }
+    const message = [
+      'Hello ARAT_OF_RESIN! I would like to place a custom frame order.',
+      '',
+      `Name: ${form.name.trim()}`,
+      `Phone: ${form.phone.trim()}`,
+      `Delivery address: ${form.address.trim()}`,
+      `Frame design: ${selectedProduct.name}`,
+      'Price: ₹500',
+      `Payment preference: ${payment === 'cod' ? 'Cash on delivery' : 'Online payment'}`,
+      `Customization: ${form.notes.trim() || 'No additional instructions'}`,
+      `Photo: ${selectedPhoto.name} (I will attach the photo in WhatsApp)`,
+      '',
+      'Please confirm availability and delivery details. Thank you!',
+    ].join('\n');
+    const whatsappUrl = `https://wa.me/918431798978?text=${encodeURIComponent(message)}`;
+    const whatsappWindow = window.open(whatsappUrl, '_blank');
+    if (whatsappWindow) whatsappWindow.opener = null;
+    else window.location.assign(whatsappUrl);
+    notify('WhatsApp opened with your order details. Review the message, attach your photo, and tap Send.');
   };
-  const updateOrderStatus = (id, status) => setOrders(orders.map(order => order.id === id ? { ...order, status } : order));
   const shareSiteOnWhatsApp = () => {
     const url = 'https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/';
     const message = `Discover ARAT_OF_RESIN — handmade resin frames for your favourite memories. Every design is ₹500. ${url}`;
@@ -152,7 +160,7 @@ function App() {
       </div>
     </header>
 
-    {ownerMode ? <OwnerDashboard orders={orders} updateOrderStatus={updateOrderStatus} onBack={() => { setOwnerMode(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /> : <>
+    {ownerMode ? <OwnerDashboard onBack={() => { setOwnerMode(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /> : <>
       <main>
         <section className="hero" id="top">
           <div className="hero-copy">
@@ -191,7 +199,7 @@ function App() {
 
         <section className="section custom-section" id="custom">
           <div className="custom-layout">
-            <div className="custom-aside"><p className="section-kicker">A keepsake with your name on it</p><h2>Make a little piece of forever.</h2><p>Choose a photo you love, find a frame that feels like you, and share the details you want us to know.</p><div className="custom-note"><strong>Every frame is ₹500.</strong><br />Made by hand, one memory at a time. Your uploaded photos stay in this browser on this device in this preview.</div></div>
+            <div className="custom-aside"><p className="section-kicker">A keepsake with your name on it</p><h2>Make a little piece of forever.</h2><p>Choose a photo you love, find a frame that feels like you, and share the details you want us to know.</p><div className="custom-note"><strong>Every frame is ₹500.</strong><br />Made by hand, one memory at a time. Your photo stays in this browser until you attach it in WhatsApp.</div></div>
             <form className="custom-form" onSubmit={submitOrder}>
               <div className="form-step"><div className="form-step-head"><span className="step-num">1</span><h3>Choose your photograph</h3></div><label className="upload-box"><span><strong>{uploadName || 'Upload a favourite photo'}</strong><p>JPG or PNG · Up to 8 MB. Saved only in this browser for this preview.</p><input type="file" accept="image/*" onChange={uploadPhoto} aria-label="Upload a photograph" /></span></label>
                 {photos.length > 0 && <><div className="saved-photo-list" aria-label="Saved photographs">{photos.map(photo => <button type="button" key={photo.id} className={`saved-photo ${selectedPhoto?.id === photo.id ? 'selected' : ''}`} onClick={() => { setSelectedPhoto(photo); setUploadName(photo.name); }} aria-label={`Select ${photo.name}`}><img src={photo.data} alt="Saved upload" /></button>)}</div><p className="prototype-note">{photos.length} photo{photos.length === 1 ? '' : 's'} saved in this browser · choose a thumbnail to use it</p></>}
@@ -205,16 +213,17 @@ function App() {
               </div></div>
               <div className="form-step"><div className="form-step-head"><span className="step-num">4</span><h3>Preview and payment</h3></div>
                 <div className="preview-order"><div className="preview-photo">{selectedPhoto ? <img src={selectedPhoto.data} alt="Selected photo preview" /> : <span className="preview-placeholder">Your photo<br />will appear here</span>}</div><div className="preview-meta"><strong>{selectedProduct.name}</strong><p>Custom resin frame · ₹500<br />{selectedPhoto ? `Photo: ${selectedPhoto.name}` : 'Choose a photograph above to complete your preview.'}</p></div></div>
-                <div className="payment-options"><label className="payment-option"><input type="radio" name="payment" checked={payment === 'cod'} onChange={() => setPayment('cod')} /><span>Cash on delivery<small>Payment gateway setup is not connected yet.</small></span></label><label className="payment-option"><input type="radio" name="payment" checked={payment === 'online'} onChange={() => { setPayment('online'); notify('Online payment will be available after the payment gateway is connected.'); }} /><span>Online payment<small>Gateway connection required before checkout.</small></span></label></div>
+                <div className="payment-options"><label className="payment-option"><input type="radio" name="payment" checked={payment === 'cod'} onChange={() => setPayment('cod')} /><span>Cash on delivery<small>Confirm delivery and payment details with the owner in WhatsApp.</small></span></label><label className="payment-option"><input type="radio" name="payment" checked={payment === 'online'} onChange={() => setPayment('online')} /><span>Online payment<small>Payment gateway setup is pending; confirm this with the owner in WhatsApp.</small></span></label></div>
               </div>
-              <button className="button dark order-submit" type="submit">Save order preview <span aria-hidden="true">↗</span></button>
-              <p className="prototype-note">Preview only: this saves on this device. It does not send the order or photo to the owner. Secure ordering and online payments need the business integrations.</p>
+              <label className="payment-option order-consent"><input type="checkbox" checked={shareOrderConsent} onChange={event => setShareOrderConsent(event.target.checked)} required /><span>I agree to open WhatsApp with the order details above for ARAT_OF_RESIN at +91 84317 98978. I can review the message before sending it.</span></label>
+              <button className="button dark order-submit" type="submit">Continue to WhatsApp <span aria-hidden="true">↗</span></button>
+              <p className="prototype-note">WhatsApp opens with your order details. Tap Send there so the owner receives your request. Attach your selected photo in WhatsApp; the website cannot attach it automatically. Online payments are not active yet.</p>
               <div className="saved-section"><h3>Your saved designs</h3>{savedDesigns.length ? <div className="saved-links">{savedDesigns.map(product => <button type="button" className="saved-link" key={product.id} onClick={() => setSelectedProduct(product)}><ArtFrame tone={product.tone} />{product.name}</button>)}</div> : <p className="prototype-note" style={{ textAlign: 'left' }}>Tap the heart on any frame to save it here in this browser.</p>}</div>
             </form>
           </div>
         </section>
       </main>
-      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner preview</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
+      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner info</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
     </>}
 
     {detailProduct && <ProductModal product={detailProduct} liked={favorites.includes(detailProduct.id)} onClose={() => setDetailProduct(null)} onLike={() => toggleFavorite(detailProduct)} onChoose={() => { setSelectedProduct(detailProduct); setDetailProduct(null); goTo('custom'); }} />}
@@ -235,8 +244,8 @@ function ProductModal({ product, liked, onClose, onLike, onChoose }) {
   return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button type="button" className="modal-close" onClick={onClose} aria-label="Close details">×</button><div className="modal-art"><ArtFrame tone={product.tone} /></div><div className="modal-copy"><p className="section-kicker">A frame made for a memory</p><h3 id="modal-title">{product.name}</h3><p>{product.description}</p><div className="modal-price">Custom frame · ₹500</div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="button dark" onClick={onChoose}>Make yours ↗</button><button className="button outline" onClick={onLike}>{liked ? '♥ Saved' : '♡ Save frame'}</button></div></div></section></div>;
 }
 
-function OwnerDashboard({ orders, updateOrderStatus, onBack }) {
-  return <section className="owner-section visible"><p className="section-kicker">Studio · Owner view preview</p><div className="section-heading"><div><h2>Order desk</h2><p>Manage preview orders saved in this browser.</p></div><button className="button dark" onClick={onBack}>Back to storefront</button></div><div className="owner-banner"><strong>Local preview only.</strong> This dashboard has no sign-in and can only see orders saved in this browser. Connect Supabase Auth and row-level security before using real customer details online.</div>{orders.length ? <div className="owner-orders">{orders.map(order => <article className="owner-order" key={order.id}><div><strong>{order.id} · {order.customer}</strong><small>{order.created} · {order.phone}</small></div><div><strong>{order.product}</strong><small>Photo: {order.photoName}</small></div><div><strong>₹{order.price} · {order.payment === 'cod' ? 'Cash on delivery' : 'Online payment'}</strong><small>{order.address}</small></div><label><span className="visually-hidden">Order status for {order.id}</span><select value={order.status} onChange={event => updateOrderStatus(order.id, event.target.value)}><option>New</option><option>Confirmed</option><option>Making</option><option>Ready</option><option>Delivered</option></select></label></article>)}</div> : <div className="empty-orders">No preview orders saved in this browser yet.</div>}</section>;
+function OwnerDashboard({ onBack }) {
+  return <section className="owner-section visible"><p className="section-kicker">Studio · Owner information</p><div className="section-heading"><div><h2>Order desk</h2><p>Customer requests are sent to the business WhatsApp number.</p></div><button className="button dark" onClick={onBack}>Back to storefront</button></div><div className="owner-banner"><strong>How requests arrive:</strong> after a customer reviews the prefilled order and taps Send in WhatsApp, the request appears in the WhatsApp inbox for <strong>+91 84317 98978</strong>. Ask customers to attach their photo in that chat. This static site does not store incoming orders in a shared dashboard; Supabase is needed for that.</div></section>;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);
