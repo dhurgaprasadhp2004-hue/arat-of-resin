@@ -220,7 +220,10 @@ function App() {
             <p className="eyebrow">Handmade keepsakes · Made for your story</p>
             <h1>Memories<br />made <span>timeless.</span></h1>
             <p className="hero-text">Your favourite photographs deserve more than a place in your camera roll. Turn them into a one-of-a-kind resin keepsake, made with care for the moments that matter.</p>
-            <button className="button" onClick={() => goTo('main-menu')}>Start your journey <span aria-hidden="true">↗</span></button>
+            <div className="hero-actions">
+              <button className="button" onClick={() => goTo('main-menu')}>Start your journey <span aria-hidden="true">↗</span></button>
+              <a className="button outline" href="https://github.com/dhurgaprasadhp2004-hue/arat-of-resin/releases/download/v1.0.0/ARAT_OF_RESIN-Customer-v1.0.0.apk" download>Download Android app <span aria-hidden="true">↓</span></a>
+            </div>
           </div>
           <div className="hero-art-wrap" aria-label="Decorative resin photo frame artwork">
             <div className="hero-seal">MADE BY<br />HAND<br />✦</div>
@@ -276,7 +279,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner dashboard</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
+      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><a href="https://github.com/dhurgaprasadhp2004-hue/arat-of-resin/releases/download/v1.0.0/ARAT_OF_RESIN-Customer-v1.0.0.apk" download>Download Android app</a><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner dashboard</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
     </>}
 
     {detailProduct && <ProductModal product={detailProduct} liked={favorites.includes(detailProduct.id)} onClose={() => setDetailProduct(null)} onLike={() => toggleFavorite(detailProduct)} onChoose={() => { setSelectedProduct(detailProduct); setDetailProduct(null); goTo('custom'); }} />}

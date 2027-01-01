@@ -39,6 +39,7 @@ a { color: inherit; text-decoration: none; }
 .hero h1 { max-width: 610px; margin: 0; font-family: var(--serif); font-size: clamp(48px, 6vw, 80px); font-weight: 400; letter-spacing: -.045em; line-height: 1.08; }
 .hero h1 span { color: var(--gold-light); font-style: italic; }
 .hero-text { max-width: 450px; margin: 22px 0 29px; color: #c1bdb2; font-size: 14px; line-height: 1.8; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 13px; padding: 0 20px; border: 1px solid var(--gold); background: var(--gold); color: #171715; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; transition: .2s ease; }
 .button:hover { transform: translateY(-2px); background: var(--gold-light); border-color: var(--gold-light); }
 .button.outline { background: transparent; color: var(--gold-light); }
@@ -164,6 +165,8 @@ a { color: inherit; text-decoration: none; }
 .footer-tagline { max-width: 320px; margin: 14px 0 0; color: #a9a497; font-family: var(--serif); font-size: 22px; }
 .footer-links { display: flex; gap: 18px; color: #c8c1b4; font-size: 10px; }
 .footer-links button { border: 0; background: none; color: inherit; font-size: inherit; }
+.footer-links a { color: inherit; text-decoration: none; }
+.footer-links a:hover, .footer-links button:hover { color: var(--gold-light); }
 .footer-bottom { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.13); color: #918e84; font-size: 9px; letter-spacing: .06em; }
 .toast { position: fixed; z-index: 50; right: 20px; bottom: 20px; max-width: min(420px, calc(100% - 40px)); padding: 14px 18px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; }
 .modal-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(13,13,12,.7); }
@@ -194,6 +197,8 @@ a { color: inherit; text-decoration: none; }
   .hero { min-height: auto; grid-template-columns: 1fr; gap: 8px; padding: 60px 22px 28px; }
   .hero h1 { font-size: clamp(46px, 14vw, 67px); }
   .hero-text { font-size: 12px; }
+  .hero-actions { align-items: stretch; flex-direction: column; }
+  .hero-actions .button { width: 100%; }
   .hero-art-wrap { min-height: 325px; }
   .hero-frame { width: 245px; }
   .hero-seal { right: 4%; top: 8%; width: 71px; height: 71px; font-size: 9px; }
