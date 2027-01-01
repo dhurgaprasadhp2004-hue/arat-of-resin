@@ -84,6 +84,20 @@ function App() {
   useEffect(() => { writeStorage('arat-favorites', favorites); }, [favorites]);
   useEffect(() => { writeStorage('arat-photos', photos); }, [photos]);
   useEffect(() => {
+    const initialOwner = new URLSearchParams(window.location.search).get('owner') === '1';
+    window.history.replaceState({ aratView: true, view: initialOwner ? 'menu' : 'welcome', owner: initialOwner }, '', window.location.href);
+    const handlePopState = event => {
+      const urlOwner = new URLSearchParams(window.location.search).get('owner') === '1';
+      const state = event.state;
+      setOwnerMode(urlOwner || Boolean(state?.owner));
+      setView(state?.aratView && state.view ? state.view : urlOwner ? 'menu' : 'welcome');
+      setMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+  useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(''), 3600);
     return () => window.clearTimeout(timer);
@@ -92,12 +106,16 @@ function App() {
   const visibleProducts = useMemo(() => filter === 'saved' ? products.filter(p => favorites.includes(p.id)) : products, [filter, favorites]);
   const savedDesigns = products.filter(p => favorites.includes(p.id));
   const notify = message => setToast(message);
+  const goBack = fallback => {
+    if (window.history.state?.aratView) window.history.back();
+    else goTo(fallback);
+  };
   const goTo = id => {
     setMenuOpen(false);
     if (id === 'owner') {
       const url = new URL(window.location.href);
       url.searchParams.set('owner', '1');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      window.history.pushState({ aratView: true, view: 'menu', owner: true }, '', `${url.pathname}${url.search}${url.hash}`);
       setOwnerMode(true);
       setView('menu');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -106,8 +124,8 @@ function App() {
     setOwnerMode(false);
     const url = new URL(window.location.href);
     url.searchParams.delete('owner');
-    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     const nextView = id === 'top' ? 'welcome' : id === 'main-menu' ? 'menu' : id;
+    window.history.pushState({ aratView: true, view: nextView, owner: false }, '', `${url.pathname}${url.search}${url.hash}`);
     setView(nextView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -238,7 +256,7 @@ function App() {
         </section>}
 
         {view === 'menu' && <section className="section menu-section" id="main-menu">
-          <button className="view-back" onClick={() => goTo('top')} aria-label="Back to welcome screen"><span aria-hidden="true">←</span> Back</button>
+          <button className="view-back" onClick={() => goBack('top')} aria-label="Go back to the previous page"><span className="back-icon" aria-hidden="true">‹</span><span>Back</span></button>
           <div className="section-heading"><div><p className="section-kicker">Explore the atelier</p><h2>Find your kind of keepsake.</h2></div><p>Every piece begins with a photograph and ends with a story you can hold. Choose where you would like to begin.</p></div>
           <div className="menu-grid">
             <button className="menu-card" onClick={() => goTo('collections')}><span className="menu-number">01</span><div><h3>Photo Frames</h3><p>Explore ten handmade looks, each ready to make your favourite moment shine.</p></div><span className="menu-arrow" aria-hidden="true">↗</span></button>
@@ -248,13 +266,13 @@ function App() {
         </section>}
 
         {view === 'collections' && <section className="section collection-section" id="collections">
-          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
+          <button className="view-back" onClick={() => goBack('main-menu')} aria-label="Go back to the previous page"><span className="back-icon" aria-hidden="true">‹</span><span>Back to choices</span></button>
           <div className="section-heading"><div><p className="section-kicker">The keepsake collection</p><h2>Ten ways to hold a memory.</h2></div><div className="collection-tools"><button className={`filter-button ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>All frames · 10</button><button className={`filter-button ${filter === 'saved' ? 'active' : ''}`} onClick={() => setFilter('saved')}>♡ Saved · {favorites.length}</button></div></div>
           {visibleProducts.length ? <div className="product-grid">{visibleProducts.map(product => <ProductCard key={product.id} product={product} liked={favorites.includes(product.id)} onLike={() => toggleFavorite(product)} onDetails={() => setDetailProduct(product)} onChoose={() => { setSelectedProduct(product); goTo('custom'); }} />)}</div> : <div className="empty-orders">Your saved frames will appear here when you tap the heart.</div>}
         </section>}
 
         {view === 'stories' && <section className="section stories-section" id="stories">
-          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
+          <button className="view-back" onClick={() => goBack('main-menu')} aria-label="Go back to the previous page"><span className="back-icon" aria-hidden="true">‹</span><span>Back to choices</span></button>
           <div className="section-heading"><div><p className="section-kicker">Made to be remembered</p><h2>Stories worth keeping.</h2></div><p>These are sample design concepts for weddings, birthdays, anniversaries, and all the in-between moments. Real customer creations and reviews can be added as orders are completed.</p></div>
           <span className="gallery-badge">Design inspiration · sample concepts</span>
           <div className="gallery-grid">{concepts.map((item, index) => <article className="gallery-card" key={item.title}><div className="gallery-art"><ArtFrame tone={item.tone} /></div><div className="gallery-copy"><strong>{item.title}</strong><span>{item.occasion} · concept {String(index + 1).padStart(2, '0')}</span></div></article>)}</div>
@@ -262,7 +280,7 @@ function App() {
         </section>}
 
         {view === 'custom' && <section className="section custom-section" id="custom">
-          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
+          <button className="view-back" onClick={() => goBack('main-menu')} aria-label="Go back to the previous page"><span className="back-icon" aria-hidden="true">‹</span><span>Back to choices</span></button>
           <div className="custom-layout">
             <div className="custom-aside"><p className="section-kicker">A keepsake with your name on it</p><h2>Make a little piece of forever.</h2><p>Choose a photo you love, find a frame that feels like you, and share the details you want us to know.</p><div className="custom-note"><strong>Every frame is ₹500.</strong><br />Made by hand, one memory at a time. Your photo is uploaded to private order storage when you submit.</div></div>
             <form className="custom-form" onSubmit={submitOrder}>
