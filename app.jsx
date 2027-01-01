@@ -75,6 +75,7 @@ function App() {
   const [toast, setToast] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [ownerMode, setOwnerMode] = useState(() => new URLSearchParams(window.location.search).get('owner') === '1');
+  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get('owner') === '1' ? 'menu' : 'welcome');
   const [orderConsent, setOrderConsent] = useState(false);
   const [orderBusy, setOrderBusy] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' });
@@ -98,6 +99,7 @@ function App() {
       url.searchParams.set('owner', '1');
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
       setOwnerMode(true);
+      setView('menu');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -105,7 +107,9 @@ function App() {
     const url = new URL(window.location.href);
     url.searchParams.delete('owner');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 10);
+    const nextView = id === 'top' ? 'welcome' : id === 'main-menu' ? 'menu' : id;
+    setView(nextView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const toggleFavorite = product => {
     const next = favorites.includes(product.id) ? favorites.filter(id => id !== product.id) : [...favorites, product.id];
@@ -194,7 +198,7 @@ function App() {
     <div className="announcement">Hand-poured with care · Custom frames from ₹500</div>
     <header className="site-header">
       <div className="header-inner">
-        <a className="brand" href="#top" onClick={() => setOwnerMode(false)} aria-label="ARAT of Resin home">
+        <a className="brand" href="#top" onClick={event => { event.preventDefault(); goTo('top'); }} aria-label="ARAT of Resin home">
           <span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span>
         </a>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">☰</button>
@@ -212,10 +216,11 @@ function App() {
       url.searchParams.delete('owner');
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
       setOwnerMode(false);
+      setView('menu');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }} /> : <>
       <main>
-        <section className="hero" id="top">
+        {view === 'welcome' && <section className="hero" id="top">
           <div className="hero-copy">
             <p className="eyebrow">Handmade keepsakes · Made for your story</p>
             <h1>Memories<br />made <span>timeless.</span></h1>
@@ -230,30 +235,33 @@ function App() {
             <div className="hero-frame"><div className="hero-frame-inner" /><div className="frame-caption">a moment, held forever</div></div>
             <div className="hero-art-label">A keepsake, just for you · 01 / 10</div>
           </div>
-        </section>
+        </section>}
 
-        <section className="section menu-section" id="main-menu">
+        {view === 'menu' && <section className="section menu-section" id="main-menu">
           <div className="section-heading"><div><p className="section-kicker">Explore the atelier</p><h2>Find your kind of keepsake.</h2></div><p>Every piece begins with a photograph and ends with a story you can hold. Choose where you would like to begin.</p></div>
           <div className="menu-grid">
             <button className="menu-card" onClick={() => goTo('collections')}><span className="menu-number">01</span><div><h3>Photo Frames</h3><p>Explore ten handmade looks, each ready to make your favourite moment shine.</p></div><span className="menu-arrow" aria-hidden="true">↗</span></button>
             <button className="menu-card" onClick={() => goTo('stories')}><span className="menu-number">02</span><div><h3>Happy Customers</h3><p>Browse occasion-inspired concepts and imagine a keepsake of your own.</p></div><span className="menu-arrow" aria-hidden="true">↗</span></button>
             <button className="menu-card" onClick={() => goTo('custom')}><span className="menu-number">03</span><div><h3>Make Yours</h3><p>Choose your photograph, select a design, and add the details that make it yours.</p></div><span className="menu-arrow" aria-hidden="true">↗</span></button>
           </div>
-        </section>
+        </section>}
 
-        <section className="section collection-section" id="collections">
+        {view === 'collections' && <section className="section collection-section" id="collections">
+          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
           <div className="section-heading"><div><p className="section-kicker">The keepsake collection</p><h2>Ten ways to hold a memory.</h2></div><div className="collection-tools"><button className={`filter-button ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>All frames · 10</button><button className={`filter-button ${filter === 'saved' ? 'active' : ''}`} onClick={() => setFilter('saved')}>♡ Saved · {favorites.length}</button></div></div>
           {visibleProducts.length ? <div className="product-grid">{visibleProducts.map(product => <ProductCard key={product.id} product={product} liked={favorites.includes(product.id)} onLike={() => toggleFavorite(product)} onDetails={() => setDetailProduct(product)} onChoose={() => { setSelectedProduct(product); goTo('custom'); }} />)}</div> : <div className="empty-orders">Your saved frames will appear here when you tap the heart.</div>}
-        </section>
+        </section>}
 
-        <section className="section stories-section" id="stories">
+        {view === 'stories' && <section className="section stories-section" id="stories">
+          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
           <div className="section-heading"><div><p className="section-kicker">Made to be remembered</p><h2>Stories worth keeping.</h2></div><p>These are sample design concepts for weddings, birthdays, anniversaries, and all the in-between moments. Real customer creations and reviews can be added as orders are completed.</p></div>
           <span className="gallery-badge">Design inspiration · sample concepts</span>
           <div className="gallery-grid">{concepts.map((item, index) => <article className="gallery-card" key={item.title}><div className="gallery-art"><ArtFrame tone={item.tone} /></div><div className="gallery-copy"><strong>{item.title}</strong><span>{item.occasion} · concept {String(index + 1).padStart(2, '0')}</span></div></article>)}</div>
           <div className="review-empty"><strong>Your story could be next.</strong>Customer reviews will appear here after the first real orders are delivered.</div>
-        </section>
+        </section>}
 
-        <section className="section custom-section" id="custom">
+        {view === 'custom' && <section className="section custom-section" id="custom">
+          <button className="view-back" onClick={() => goTo('main-menu')}>← Back to choices</button>
           <div className="custom-layout">
             <div className="custom-aside"><p className="section-kicker">A keepsake with your name on it</p><h2>Make a little piece of forever.</h2><p>Choose a photo you love, find a frame that feels like you, and share the details you want us to know.</p><div className="custom-note"><strong>Every frame is ₹500.</strong><br />Made by hand, one memory at a time. Your photo is uploaded to private order storage when you submit.</div></div>
             <form className="custom-form" onSubmit={submitOrder}>
@@ -277,9 +285,9 @@ function App() {
               <div className="saved-section"><h3>Your saved designs</h3>{savedDesigns.length ? <div className="saved-links">{savedDesigns.map(product => <button type="button" className="saved-link" key={product.id} onClick={() => setSelectedProduct(product)}><ArtFrame tone={product.tone} />{product.name}</button>)}</div> : <p className="prototype-note" style={{ textAlign: 'left' }}>Tap the heart on any frame to save it here in this browser.</p>}</div>
             </form>
           </div>
-        </section>
+        </section>}
       </main>
-      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top"><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><a href="https://github.com/dhurgaprasadhp2004-hue/arat-of-resin/releases/download/v1.0.0/ARAT_OF_RESIN-Customer-v1.0.0.apk" download>Download Android app</a><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner dashboard</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
+      <footer className="site-footer"><div className="footer-top"><div><a className="brand" href="#top" onClick={event => { event.preventDefault(); goTo('top'); }}><span className="brand-symbol">A</span><span className="brand-name">ARAT_OF_RESIN<small>MEMORIES MADE TIMELESS</small></span></a><p className="footer-tagline">Every picture has a story. Every frame preserves a memory.</p></div><div className="footer-links"><button onClick={() => goTo('collections')}>Photo frames</button><button onClick={() => goTo('stories')}>Inspiration</button><button onClick={() => goTo('custom')}>Make yours</button><a href="https://github.com/dhurgaprasadhp2004-hue/arat-of-resin/releases/download/v1.0.0/ARAT_OF_RESIN-Customer-v1.0.0.apk" download>Download Android app</a><button onClick={shareSiteOnWhatsApp}>Share on WhatsApp ↗</button><button onClick={copySiteLink}>Copy site link</button><button onClick={() => goTo('owner')}>Owner dashboard</button></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ARAT_OF_RESIN</span><span>Handmade with care · Made for your memories</span></div></footer>
     </>}
 
     {detailProduct && <ProductModal product={detailProduct} liked={favorites.includes(detailProduct.id)} onClose={() => setDetailProduct(null)} onLike={() => toggleFavorite(detailProduct)} onChoose={() => { setSelectedProduct(detailProduct); setDetailProduct(null); goTo('custom'); }} />}
