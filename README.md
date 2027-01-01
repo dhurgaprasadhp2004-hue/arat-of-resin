@@ -1,35 +1,23 @@
 # ARAT_OF_RESIN
 
-React storefront prototype for **ARAT_OF_RESIN — Memories Made Timeless**.
+React storefront and direct customer order workflow for **ARAT_OF_RESIN — Memories Made Timeless**.
 
-## Preview
+## Included
 
-Open `index.html` in a browser with internet access. React, React DOM, and Babel are loaded from pinned CDN URLs; the fonts also use Google Fonts. The project can be served from GitHub Pages as a static site.
+- Premium black, gold, and cream storefront with ten ₹500 frame designs.
+- Saved designs and photo previews.
+- Sample occasion gallery clearly labelled as concept artwork.
+- Customer order form that uploads the order and photo directly to Supabase.
+- Owner email sign-in and dashboard with live order updates, private photo links, and status management.
+- WhatsApp and copy-link controls for sharing the website itself. Customer orders do not use WhatsApp.
 
-## Included in this prototype
+## Connect Supabase before accepting orders
 
-- Premium black, gold, and cream storefront with welcome hero and main menu.
-- Ten resin-inspired frame concepts, all priced at ₹500.
-- Save and filter favourite designs.
-- Sample occasion gallery clearly labelled as concept artwork, with space for real customer feedback.
-- Photo upload, selection, design selection, and order preview.
-- WhatsApp order handoff to the business number. Customers review the prefilled request and tap Send; they attach the selected photo in WhatsApp.
-- Owner information screen explaining where WhatsApp requests arrive.
-- Responsive layout and accessible labels for the main controls.
-- WhatsApp share link, copy-link action, and social preview metadata.
+1. Confirm the owner account exists under **Authentication → Users**.
+2. For a new Supabase project, replace the zero UUID in `supabase/schema.sql` with the owner's Auth User UID, then run the SQL in the Supabase SQL Editor. The ARAT_OF_RESIN project already has this schema applied.
+3. The Project URL, publishable key, and `ordersEnabled` flag are set in `supabase-config.js`. The publishable/anon key is intended for browser use; never put a service-role or secret key there. Owner access is enforced by database policies.
+4. In **Authentication → URL Configuration**, add `https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/` to the redirect URL allow list.
+5. Publish the updated site files and open the deployed site. Under **Owner dashboard**, enter the owner's email and follow the sign-in link received by email.
 
-## Before taking real orders
+Until these steps are complete, the order button stays disabled and no order details are sent. The owner opens **Owner dashboard**, signs in with the email for the Supabase account, and sees new requests there. The private storage bucket allows the owner to view customer photos. Online payment is not active; orders use Cash on Delivery.
 
-Favourites and uploaded photos stay in each visitor's browser. When a customer checks the consent box and continues, WhatsApp opens with their name, phone, delivery address, selected design, and notes prefilled for the business number configured in `app.jsx`. The customer must review the message and tap Send; they must attach their photo manually in WhatsApp. The website does not receive or store submitted order data. Online payments are not active.
-
-For a shared owner dashboard and automatic photo storage, configure a Supabase project with Storage and database tables, enable Supabase Auth for the owner, and apply row-level security policies. Store uploaded images in a private bucket with signed access, and keep the service-role key off the client. Then connect the selected payment gateway (to be decided) through a server-side or edge function that verifies the provider's signature/webhook before marking an order paid.
-
-Needed business setup details:
-
-1. Supabase project URL and publishable/anon key (never the service-role key).
-2. Owner account email for Supabase Auth.
-3. Business WhatsApp number is configured in `app.jsx` as `918431798978`.
-4. Chosen payment gateway and its merchant account setup.
-5. Real customer photos and approved testimonials for the Happy Customers gallery.
-
-Never paste secret API keys into this repository or a public chat. Use deployment environment variables and server-side secrets for payment credentials.
