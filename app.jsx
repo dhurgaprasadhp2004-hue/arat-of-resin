@@ -74,7 +74,7 @@ function App() {
   const [detailProduct, setDetailProduct] = useState(null);
   const [toast, setToast] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [ownerMode, setOwnerMode] = useState(false);
+  const [ownerMode, setOwnerMode] = useState(() => new URLSearchParams(window.location.search).get('owner') === '1');
   const [orderConsent, setOrderConsent] = useState(false);
   const [orderBusy, setOrderBusy] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' });
@@ -93,8 +93,18 @@ function App() {
   const notify = message => setToast(message);
   const goTo = id => {
     setMenuOpen(false);
-    if (id === 'owner') { setOwnerMode(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (id === 'owner') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('owner', '1');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      setOwnerMode(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setOwnerMode(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('owner');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 10);
   };
   const toggleFavorite = product => {
@@ -197,7 +207,13 @@ function App() {
       </div>
     </header>
 
-    {ownerMode ? <OwnerDashboard supabase={supabaseClient} configured={backendReady} onBack={() => { setOwnerMode(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /> : <>
+    {ownerMode ? <OwnerDashboard supabase={supabaseClient} configured={backendReady} onBack={() => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('owner');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      setOwnerMode(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }} /> : <>
       <main>
         <section className="hero" id="top">
           <div className="hero-copy">

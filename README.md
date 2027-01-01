@@ -11,6 +11,11 @@ React storefront and direct customer order workflow for **ARAT_OF_RESIN — Memo
 - Owner email sign-in and dashboard with live order updates, private photo links, and status management.
 - WhatsApp and copy-link controls for sharing the website itself. Customer orders do not use WhatsApp.
 
+## Website links
+
+- Customer storefront: `https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/`
+- Owner dashboard: `https://dhurgaprasadhp2004-hue.github.io/arat-of-resin/?owner=1`
+
 ## Connect Supabase before accepting orders
 
 1. Confirm the owner account exists under **Authentication → Users**.
