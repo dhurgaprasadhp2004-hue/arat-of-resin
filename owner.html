@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171715">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Private owner access for ARAT_OF_RESIN orders and the owner Android app.">
+  <title>Owner Portal | ARAT_OF_RESIN</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body.owner-portal { min-height: 100vh; background: #171715; color: #f4f0e7; }
+    .owner-portal .portal-header { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 max(6vw, calc((100vw - 1120px)/2)); border-bottom: 1px solid rgba(255,255,255,.1); }
+    .owner-portal .portal-brand { display: inline-flex; align-items: center; gap: 11px; color: #fbf9f4; }
+    .owner-portal .brand-symbol { width: 40px; height: 40px; border-color: #b38c51; color: #d2b880; }
+    .owner-portal .brand-name { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; letter-spacing: .17em; }
+    .owner-portal .brand-name small { color: #c7bda8; font-size: 8px; font-weight: 400; letter-spacing: .24em; }
+    .owner-portal .portal-tag { color: #d2b880; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    .owner-portal .portal-main { display: grid; width: min(1120px, calc(100% - 40px)); min-height: calc(100vh - 140px); align-items: center; grid-template-columns: 1.1fr .9fr; gap: clamp(35px, 8vw, 100px); margin: 0 auto; padding: 66px 0; }
+    .owner-portal .portal-copy { max-width: 600px; }
+    .owner-portal .portal-kicker { margin: 0 0 17px; color: #d2b880; font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+    .owner-portal h1 { margin: 0; color: #fbf9f4; font-family: var(--serif); font-size: clamp(42px, 6vw, 72px); font-weight: 400; letter-spacing: -.045em; line-height: 1.08; }
+    .owner-portal h1 span { color: #d2b880; font-style: italic; }
+    .owner-portal .portal-lead { max-width: 490px; margin: 22px 0 0; color: #c1bdb2; font-size: 14px; line-height: 1.8; }
+    .owner-portal .portal-card { padding: clamp(25px, 4vw, 42px); border: 1px solid rgba(210,184,128,.34); background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); box-shadow: 0 28px 80px rgba(0,0,0,.25); }
+    .owner-portal .portal-card h2 { margin: 0 0 10px; color: #fbf9f4; font-family: var(--serif); font-size: 28px; font-weight: 400; }
+    .owner-portal .portal-card p { margin: 0 0 22px; color: #bdb8ac; font-size: 12px; line-height: 1.75; }
+    .owner-portal .portal-actions { display: grid; gap: 11px; }
+    .owner-portal .portal-actions .button { width: 100%; min-height: 50px; }
+    .owner-portal .portal-secondary { border-color: rgba(210,184,128,.7); background: transparent; color: #e0c992; }
+    .owner-portal .portal-secondary:hover { background: #d2b880; color: #171715; }
+    .owner-portal .portal-note { margin: 16px 0 0 !important; color: #9e9a90 !important; font-size: 10px !important; }
+    .owner-portal .portal-footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 17px 0 25px; border-top: 1px solid rgba(255,255,255,.1); color: #918e84; font-size: 9px; letter-spacing: .07em; }
+    @media (max-width: 760px) { .owner-portal .portal-header { min-height: 70px; padding: 0 20px; } .owner-portal .portal-tag { font-size: 8px; } .owner-portal .portal-main { min-height: auto; grid-template-columns: 1fr; gap: 34px; padding: 56px 0 40px; } .owner-portal .portal-lead { font-size: 12px; } .owner-portal .portal-card { padding: 25px 20px; } }
+  </style>
+</head>
+<body class="owner-portal">
+  <header class="portal-header">
+    <a class="portal-brand" href="index.html" aria-label="ARAT_OF_RESIN owner portal">
+      <span class="brand-symbol">A</span>
+      <span class="brand-name">ARAT_OF_RESIN<small>OWNER PORTAL</small></span>
+    </a>
+    <span class="portal-tag">Private owner access</span>
+  </header>
+  <main class="portal-main">
+    <section class="portal-copy">
+      <p class="portal-kicker">Your private workspace</p>
+      <h1>Every order,<br>kept <span>in reach.</span></h1>
+      <p class="portal-lead">Open the owner dashboard to review customer requests, selected frame designs, photos, and order progress. Sign in with the owner email to view requests.</p>
+    </section>
+    <section class="portal-card" aria-labelledby="portal-card-title">
+      <p class="portal-kicker">ARAT_OF_RESIN for Android</p>
+      <h2 id="portal-card-title">Owner app</h2>
+      <p>Download the owner app for your Android phone, or open the dashboard in your browser. Both need an internet connection.</p>
+      <div class="portal-actions">
+        <a class="button" href="https://github.com/dhurgaprasadhp2004-hue/arat-of-resin/releases/download/v1.0.0/ARAT_OF_RESIN-Owner-v1.0.0.apk" download>Download owner APK <span aria-hidden="true">↓</span></a>
+        <a class="button portal-secondary" href="index.html?owner=1">Open owner dashboard <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="portal-note">Customer requests remain protected by the owner account’s sign-in and database access rules.</p>
+    </section>
+  </main>
+  <footer class="portal-footer">© <span id="year"></span> ARAT_OF_RESIN · Memories made timeless</footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
